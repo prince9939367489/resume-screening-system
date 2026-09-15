@@ -556,7 +556,7 @@ async function openCandidate(id) {
 }
 
 async function downloadResume(id, filename) {
-  const res = await fetch(`${API}/candidates/${id}/download`, {
+  const res = await fetch(`${API_ROOTS[0]}/candidates/${id}/download`, {
     headers: { Authorization: `Bearer ${state.token}` },
   });
   if (!res.ok) return alert("Couldn't download that file.");

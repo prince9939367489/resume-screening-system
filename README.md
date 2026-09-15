@@ -3,7 +3,9 @@
 A full-stack app with an **Admin/Recruiter** dashboard for posting requisitions
 and screening a ranked stack of candidates.
 
-Runs entirely locally. No external API keys or paid services required.
+**Live portfolio demo:** [Explore the read-only recruiter dashboard](https://prince-intake-resume-demo.princekumar120207.chatgpt.site)
+
+The public demo uses clearly labeled fictional data and does not upload or store resumes. The full FastAPI and MongoDB application runs locally; it needs no external API keys or paid services.
 
 ## Accounts & roles
 
@@ -22,13 +24,13 @@ Every resume uploaded by an admin gets a composite 0–100 match score blending:
 - **Experience match** — detected years of experience vs. the job's minimum
 
 Each requisition has an **auto-select threshold** (set by the admin when
-creating it, default 60). A candidate's score is compared against that
-threshold the moment they apply:
+creating it, default 60). An uploaded resume's score is compared against that
+threshold as soon as it is processed:
 - score ≥ threshold → **Selected**
 - score < threshold → **Not selected**
 
-This is shown to the candidate immediately after upload — no waiting for a
-recruiter. Admins can still see the full ranked stack and manually
+The decision is returned with the scoring result and shown in the recruiter
+workspace. Admins can still review the full ranked stack and manually
 shortlist/reject regardless of the automatic decision.
 
 This uses classical, fully local NLP (TF-IDF + cosine similarity via
