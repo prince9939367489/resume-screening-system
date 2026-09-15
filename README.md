@@ -1,13 +1,95 @@
-# resume-screening-system
-Admin-only AI resume screening system built with FastAPI, MongoDB, and a responsive frontend. Upload resumes, create job requisitions, automatically score candidates using skills, experience, and semantic similarity, then manage shortlists from a recruiter dashboard.
+# Intake — AI-Powered Resume Screening & Recruitment System
 
+A full-stack app with an **Admin/Recruiter** dashboard for posting requisitions
+and screening a ranked stack of candidates.
 
-fastapi
-mongodb
-resume-screening
-recruitment
-candidate-ranking
-python
-javascript
-scikit-learn
-jwt-authentication
+Runs entirely locally. No external API keys or paid services required.
+
+## Accounts & roles
+
+- **Sign up once, log in anytime after** — admin accounts are stored in MongoDB
+  with a hashed password (stdlib `pbkdf2_hmac`).
+- Admins can post requisitions, bulk-upload resumes, review a ranked candidate
+  stack, shortlist/reject, and download resumes.
+- Sessions are JWTs stored in the browser's `localStorage`. "Log out" simply
+  discards the token client-side.
+
+## How scoring & the instant decision work
+
+Every resume uploaded by an admin gets a composite 0–100 match score blending:
+- **Semantic fit** — TF-IDF cosine similarity between the resume and the job description
+- **Skill match** — overlap between the job's required/nice-to-have skills and skills detected in the resume
+- **Experience match** — detected years of experience vs. the job's minimum
+
+Each requisition has an **auto-select threshold** (set by the admin when
+creating it, default 60). A candidate's score is compared against that
+threshold the moment they apply:
+- score ≥ threshold → **Selected**
+- score < threshold → **Not selected**
+
+This is shown to the candidate immediately after upload — no waiting for a
+recruiter. Admins can still see the full ranked stack and manually
+shortlist/reject regardless of the automatic decision.
+
+This uses classical, fully local NLP (TF-IDF + cosine similarity via
+scikit-learn, plus regex/keyword extraction) rather than a paid LLM API — it
+runs offline, is fast, costs nothing per resume, and is easy to audit/tune.
+
+## Project structure
+
+```
+resume-screening-system/
+├── backend/
+│   ├── main.py          # FastAPI app — auth and admin routes
+│   ├── auth.py            # Password hashing + JWT issuing/verification
+│   ├── database.py       # MongoDB persistence & compatibility helpers
+│   ├── parser.py          # Resume text extraction + field parsing
+│   ├── scoring.py        # TF-IDF + skill/experience scoring + decision
+│   └── requirements.txt
+├── frontend/
+│   ├── index.html        # Auth screen + admin dashboard
+│   ├── style.css
+│   └── app.js             # Vanilla JS — no build step needed
+└── data/                  # Created automatically: uploaded files
+```
+
+## Setup & run
+
+Requires Python 3.10+ and MongoDB running at `mongodb://localhost:27017/`.
+
+The default database is `resume_screening`. Set `MONGODB_URI` and
+`MONGODB_DATABASE` to override the defaults.
+
+```bash
+cd resume-screening-system/backend
+pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
+```
+(If your system has `uvicorn` directly on PATH, plain `uvicorn main:app --reload --port 8000` also works.)
+
+Then open **http://localhost:8000** in your browser. The backend serves the
+frontend directly — there's nothing else to start.
+
+## Trying it out
+
+1. Open the app — you'll land on the login/signup screen.
+2. **Create an admin account**: click "Create account" and fill in your details.
+3. As the admin, click **New requisition**, fill in the role, description,
+   required skills, and leave the auto-select threshold at 60 (or adjust it).
+4. Upload resumes to the requisition and review the ranked candidate stack.
+
+## Notes on parsing accuracy
+
+Name/skill/experience extraction is heuristic (regex + keyword matching on
+extracted text), which works well for typical, text-based resumes but can
+misfire on heavily designed/graphical resumes or scanned images (no OCR is
+included).
+
+## Extending it
+
+- **Weights**: tune `SCORE_WEIGHTS` in `backend/scoring.py`.
+- **Skill taxonomy**: extend `SKILL_TAXONOMY` in `backend/parser.py`.
+- **JWT secret**: set `APP_SECRET_KEY` before deploying anywhere shared — the
+  default in `backend/auth.py` is for local use only.
+- **Per-job threshold**: already configurable per requisition at creation
+  time via the "Auto-select score threshold" field.

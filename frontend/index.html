@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PK Resume Screening</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<button class="appearance-toggle" id="themeToggle" type="button" aria-label="Switch appearance" title="Switch appearance">
+  <span class="theme-sun">&#9788;</span><span class="theme-moon">&#9790;</span>
+</button>
+
+<!-- ======================================================
+     AUTH SCREEN (login / signup)
+====================================================== -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-shell">
+    <aside class="auth-visual" aria-label="Workspace highlights">
+      <div class="auth-visual-top">
+        <span class="auth-overline">PK / 01</span>
+        <span class="auth-live"><i></i> Workspace live</span>
+      </div>
+      <div class="auth-visual-copy">
+        <span class="auth-visual-kicker">Recruit with signal</span>
+        <h1>Find the people<br><em>behind the paper.</em></h1>
+        <p>Turn every resume into a clear next step, from first upload to final shortlist.</p>
+      </div>
+      <div class="auth-signal-card">
+        <div class="signal-card-head"><span>Today's pipeline</span><strong>+24%</strong></div>
+        <div class="signal-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="signal-card-foot"><span>Sharper matches</span><span>01 — 07</span></div>
+      </div>
+      <div class="auth-visual-foot"><span>Private by design</span><span>Local workspace</span></div>
+    </div>
+    <div class="auth-card">
+      <div class="brand brand-center">
+        <span class="brand-mark">PK</span>
+        <div class="brand-text">
+          <div class="brand-title">PK Resume Screening</div>
+          <div class="brand-sub">Recruiter workspace</div>
+        </div>
+      </div>
+      <div class="auth-promise"><span class="promise-dot"></span><span>Private workspace for sharper hiring decisions</span></div>
+
+      <div class="auth-tabs" aria-label="Account access">
+        <button class="auth-tab active" id="tabLogin" type="button"><span>01</span> Log in</button>
+        <button class="auth-tab" id="tabSignup" type="button"><span>02</span> Create account</button>
+      </div>
+      <div class="auth-page-kicker" id="authPageKicker">Welcome back</div>
+      <p class="auth-page-subtitle" id="authPageSubtitle">Sign in to pick up where your hiring work left off.</p>
+
+      <div class="auth-view" id="loginView">
+        <form id="loginForm" class="auth-form">
+          <label>Email or mobile number
+            <input type="text" id="loginIdentifier" required autocomplete="username" placeholder="you@example.com or +1 555 0100" />
+          </label>
+          <label>Password
+            <input type="password" id="loginPassword" required autocomplete="current-password" />
+          </label>
+          <div class="auth-form-meta"><span>Secure access</span><span>JWT protected</span></div>
+          <div class="auth-error" id="loginError" hidden></div>
+          <button type="submit" class="btn-primary btn-block"><span>Continue to workspace</span><b>&rarr;</b></button>
+          <button type="button" class="auth-link" id="forgotPassword">Forgot password?</button>
+        </form>
+        <div class="recovery-panel" id="recoveryPanel" hidden>
+          <span class="recovery-icon">?</span>
+          <strong>Password recovery</strong>
+          <p>Enter the email or mobile number on your admin account, then choose a new password.</p>
+          <form id="recoveryForm" class="auth-form">
+            <label>Email or mobile number
+              <input type="text" id="recoveryIdentifier" required autocomplete="username" placeholder="you@example.com or +1 555 0100" />
+            </label>
+            <label>New password <span class="optional">min. 6 characters</span>
+              <input type="password" id="recoveryPassword" required minlength="6" autocomplete="new-password" />
+            </label>
+            <label>Confirm new password
+              <input type="password" id="recoveryPasswordConfirm" required minlength="6" autocomplete="new-password" />
+            </label>
+            <div class="auth-error" id="recoveryError" hidden></div>
+            <div class="recovery-success" id="recoverySuccess" hidden>Password updated. You can log in now.</div>
+            <button type="submit" class="btn-primary btn-block"><span>Reset password</span><b>&rarr;</b></button>
+          </form>
+          <button type="button" class="auth-link" id="backToLogin">Back to login</button>
+        </div>
+      </div>
+
+      <div class="auth-view" id="signupView" hidden>
+        <form id="signupForm" class="auth-form">
+        <label>Full name
+          <input type="text" id="signupName" required autocomplete="name" />
+        </label>
+        <label>Email
+          <input type="email" id="signupEmail" required autocomplete="email" />
+        </label>
+        <label>Mobile number
+          <input type="tel" id="signupPhone" required autocomplete="tel" placeholder="+1 555 0100" />
+        </label>
+        <label>Password <span class="optional">min. 6 characters</span>
+          <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password" />
+        </label>
+
+        <div class="auth-error" id="signupError" hidden></div>
+          <button type="submit" class="btn-primary btn-block"><span>Build my workspace</span><b>&rarr;</b></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================
+     ADMIN APP (recruiter dashboard)
+====================================================== -->
+<div id="adminApp" class="admin-app" hidden>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">PK</span>
+      <div class="brand-text">
+        <div class="brand-title">PK Resume Screening</div>
+        <div class="brand-sub">Recruiter workspace</div>
+      </div>
+    </div>
+
+    <button class="btn-new-req" id="btnNewJob">
+      <span class="plus">+</span> New requisition
+    </button>
+
+    <div class="job-list-label">Open requisitions</div>
+    <div class="job-list" id="jobList"></div>
+
+    <div class="sidebar-footer">
+      <button class="profile-trigger" id="btnAdminProfile">
+        <span class="avatar" id="adminAvatar">A</span>
+        <span class="profile-trigger-copy">
+          <strong id="adminWhoami">&mdash;</strong>
+          <small>Admin profile</small>
+        </span>
+        <span class="profile-chevron">&rsaquo;</span>
+      </button>
+      <button class="btn-ghost btn-small-full" id="btnAdminLogout">Log out</button>
+    </div>
+  </aside>
+
+  <main class="desk" id="desk">
+    <div class="admin-overview" id="adminOverview">
+      <div class="overview-head">
+        <div>
+          <div class="eyebrow">Recruiting command center</div>
+          <h1>Good morning, <span id="overviewName">recruiter</span>.</h1>
+          <p>See what needs your attention and keep every shortlist moving.</p>
+        </div>
+        <div class="overview-head-actions">
+          <div class="live-status"><span></span><strong>Workspace live</strong><small id="workspaceTime">Today</small></div>
+          <button class="btn-primary" id="btnOverviewNewJob"><span class="button-icon">+</span> New requisition</button>
+        </div>
+      </div>
+
+      <div class="metric-grid" id="metricGrid">
+        <div class="metric-card"><span class="metric-label">Open requisitions</span><strong id="metricJobs">0</strong><span class="metric-note">active roles</span></div>
+        <div class="metric-card metric-card-teal"><span class="metric-label">Total candidates</span><strong id="metricCandidates">0</strong><span class="metric-note">in your pipeline</span></div>
+        <div class="metric-card metric-card-amber"><span class="metric-label">Shortlisted</span><strong id="metricShortlisted">0</strong><span class="metric-note">ready for review</span></div>
+        <div class="metric-card metric-card-red"><span class="metric-label">Needs review</span><strong id="metricReview">0</strong><span class="metric-note">still in the stack</span></div>
+        <div class="metric-card metric-card-violet"><span class="metric-label">Interviews</span><strong id="metricInterviews">0</strong><span class="metric-note">moving forward</span></div>
+      </div>
+
+      <div class="overview-columns">
+        <section class="overview-panel">
+          <div class="panel-heading"><div><span class="eyebrow">Latest activity</span><h2>Candidate pulse</h2></div><span class="panel-count" id="recentCount">0 recent</span></div>
+          <div class="activity-list" id="recentActivity"></div>
+          <div class="overview-empty" id="recentEmpty" hidden>
+            <span class="empty-orbit"><i></i><i></i><i></i></span>
+            <strong>Your pipeline is ready.</strong>
+            <span>Open a requisition to start scoring resumes and building your shortlist.</span>
+            <button class="btn-small" id="recentEmptyAction" type="button">Create your first role</button>
+          </div>
+        </section>
+        <section class="overview-panel overview-panel-accent">
+          <span class="eyebrow">Pipeline intelligence</span>
+          <h2>Skills in your candidate pool.</h2>
+          <p>See the capabilities appearing most often across every resume you have screened.</p>
+          <div class="skill-cloud" id="topSkills"></div>
+          <div class="interview-callout"><span class="interview-dot"></span><strong><span id="interviewCallout">0</span> candidates are going to interview</strong></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="job-view" id="jobView" hidden>
+      <header class="job-header">
+        <div class="job-header-main">
+          <div class="job-eyebrow" id="jobDept">&mdash;</div>
+          <h1 id="jobTitle">&mdash;</h1>
+          <div class="job-meta" id="jobMeta"></div>
+        </div>
+        <div class="job-header-actions">
+          <button class="btn-ghost" id="btnDeleteJob">Close requisition</button>
+        </div>
+      </header>
+
+      <div class="job-skills-row">
+        <div class="skills-block">
+          <span class="skills-label">Required</span>
+          <div class="chip-row" id="reqSkillsChips"></div>
+        </div>
+        <div class="skills-block">
+          <span class="skills-label">Nice to have</span>
+          <div class="chip-row" id="niceSkillsChips"></div>
+        </div>
+        <div class="skills-block skills-block-narrow">
+          <span class="skills-label">Min. experience</span>
+          <div class="exp-badge" id="minExp">&mdash;</div>
+        </div>
+        <div class="skills-block skills-block-narrow">
+          <span class="skills-label">Auto-select threshold</span>
+          <div class="exp-badge" id="thresholdBadge">&mdash;</div>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt" hidden />
+        <div class="dropzone-inner">
+          <div class="dropzone-icon">&#9014;</div>
+          <div>
+            <strong>Drop resumes here</strong> or <button class="link-btn" id="btnBrowse">browse files</button>
+            <div class="dropzone-hint">PDF, DOCX or TXT &mdash; parsed and scored automatically</div>
+          </div>
+        </div>
+        <div class="upload-progress" id="uploadProgress" hidden>Reading &amp; scoring resumes&hellip;</div>
+      </div>
+
+      <div class="stack-toolbar">
+        <div><div class="stack-count" id="stackCount">0 candidates</div><div class="stack-subcount" id="stackSubcount"></div></div>
+        <div class="stack-controls">
+          <label class="search-field"><span>&#9906;</span><input id="candidateSearch" type="search" placeholder="Search candidates" /></label>
+          <select id="statusFilter" aria-label="Filter candidates">
+            <option value="all">All statuses</option>
+            <option value="new">Needs review</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="rejected">Rejected</option>
+            <option value="interview">Interview</option>
+          </select>
+          <label for="sortSelect" class="sort-label">Sort</label>
+          <select id="sortSelect">
+            <option value="score">Match score</option>
+            <option value="name">Name</option>
+            <option value="recent">Most recent</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="candidate-stack" id="candidateStack"></div>
+      <div class="stack-empty" id="stackEmpty" hidden>No resumes in this stack yet &mdash; drop some above, or wait for candidates to apply directly.</div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== Admin: profile modal ===== -->
+<div class="modal-overlay" id="profileModalOverlay" hidden>
+  <div class="modal profile-modal">
+    <div class="modal-head"><div><span class="eyebrow">Workspace identity</span><h2>Admin profile</h2></div><button class="modal-close" id="closeProfileModal">&times;</button></div>
+    <form id="profileForm" class="modal-body">
+      <div class="profile-hero"><span class="avatar avatar-large" id="profileAvatar">A</span><div><strong id="profileRole">Administrator</strong><span>Own your recruiter workspace</span></div></div>
+      <label>Full name<input type="text" id="profileName" required /></label>
+      <label>Email address<input type="email" id="profileEmail" required /></label>
+      <label>Mobile number<input type="tel" id="profilePhone" required autocomplete="tel" /></label>
+      <div class="profile-divider"><span>Change password</span><small>Leave blank to keep your current password</small></div>
+      <label>Current password<input type="password" id="currentPassword" autocomplete="current-password" /></label>
+      <label>New password <span class="optional">min. 6 characters</span><input type="password" id="newPassword" minlength="6" autocomplete="new-password" /></label>
+      <div class="profile-error" id="profileError" hidden></div>
+      <div class="profile-success" id="profileSuccess" hidden>Profile saved successfully.</div>
+      <div class="modal-actions"><button type="button" class="btn-ghost" id="cancelProfileModal">Cancel</button><button type="submit" class="btn-primary">Save changes</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Admin: New requisition modal ===== -->
+<div class="modal-overlay" id="jobModalOverlay" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>New requisition</h2>
+      <button class="modal-close" id="closeJobModal">&times;</button>
+    </div>
+    <form id="jobForm" class="modal-body">
+      <label>Role title
+        <input type="text" id="fTitle" placeholder="e.g. Senior Backend Engineer" required />
+      </label>
+      <label>Department <span class="optional">optional</span>
+        <input type="text" id="fDept" placeholder="e.g. Platform Engineering" />
+      </label>
+      <label>Job description
+        <textarea id="fDescription" rows="6" placeholder="Paste the full job description here &mdash; this is what resumes are matched against." required></textarea>
+      </label>
+      <div class="form-row">
+        <label>Required skills <span class="optional">comma-separated</span>
+          <input type="text" id="fRequired" placeholder="python, aws, postgresql" />
+        </label>
+        <label>Nice-to-have skills <span class="optional">comma-separated</span>
+          <input type="text" id="fNice" placeholder="kubernetes, react" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="label-narrow">Minimum years of experience
+          <input type="number" id="fMinExp" min="0" step="0.5" value="0" />
+        </label>
+        <label class="label-narrow">Auto-select score threshold <span class="optional">0-100</span>
+          <input type="number" id="fThreshold" min="0" max="100" step="1" value="60" />
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="cancelJobModal">Cancel</button>
+        <button type="submit" class="btn-primary">Open requisition</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Admin: candidate detail modal ===== -->
+<div class="modal-overlay" id="candModalOverlay" hidden>
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h2 id="candName">&mdash;</h2>
+      <button class="modal-close" id="closeCandModal">&times;</button>
+    </div>
+    <div class="modal-body cand-detail" id="candDetailBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
