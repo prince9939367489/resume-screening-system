@@ -1,3 +1,5 @@
+# pyright: reportMissingImports=false, reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
+
 """MongoDB-backed persistence with a small SQLite compatibility view.
 
 The route layer already uses well-tested SQL-shaped operations. Each request
@@ -9,16 +11,20 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Any, Generator
 
 from pymongo import MongoClient
 
-MONGODB_URI = os.environ.get("MONGODB_URI", "mongodb://localhost:27017/")
+MONGODB_URI = os.environ.get("MONGODB_URI")
 MONGODB_DATABASE = os.environ.get("MONGODB_DATABASE", "resume_screening")
-DB_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "app.db"))
+DB_PATH = os.path.abspath(os.environ.get(
+    "DATABASE_PATH",
+    os.path.join(os.path.dirname(__file__), "..", "data", "app.db"),
+))
+USE_MONGODB = bool(MONGODB_URI)
 
-_mongo_client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=3000)
-_mongo_db = _mongo_client[MONGODB_DATABASE]
+_mongo_client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=3000) if USE_MONGODB else None
+_mongo_db = _mongo_client[MONGODB_DATABASE] if _mongo_client is not None else None
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -71,7 +77,8 @@ COLLECTIONS = ("users", "app_settings", "jobs", "candidates")
 
 
 def _check_mongo() -> None:
-    _mongo_client.admin.command("ping")
+    if _mongo_client is not None:
+        _mongo_client.admin.command("ping")
 
 
 def _create_view() -> sqlite3.Connection:
@@ -150,25 +157,47 @@ def _migrate_legacy_sqlite() -> None:
 
 
 def init_db() -> None:
-    """Verify MongoDB and create indexes used by the admin workspace."""
-    _check_mongo()
-    _migrate_legacy_sqlite()
-    _mongo_db.users.create_index("email", unique=True)
-    _mongo_db.users.create_index("phone", unique=True, partialFilterExpression={"phone": {"$type": "string"}})
-    _mongo_db.jobs.create_index([("created_by", 1), ("created_at", -1)])
-    _mongo_db.candidates.create_index([("job_id", 1), ("overall_score", -1)])
-    _mongo_db.candidates.create_index([("job_id", 1), ("created_at", -1)])
+    """Initialize MongoDB or the local SQLite database."""
+    if USE_MONGODB:
+        _check_mongo()
+        _migrate_legacy_sqlite()
+        _mongo_db.users.create_index("email", unique=True)
+        _mongo_db.users.create_index("phone", unique=True, partialFilterExpression={"phone": {"$type": "string"}})
+        _mongo_db.jobs.create_index([("created_by", 1), ("created_at", -1)])
+        _mongo_db.candidates.create_index([("job_id", 1), ("overall_score", -1)])
+        _mongo_db.candidates.create_index([("job_id", 1), ("created_at", -1)])
+        return
+
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.executescript(SCHEMA)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_created_by ON jobs(created_by)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_candidates_job_score ON candidates(job_id, overall_score)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_candidates_job_created ON candidates(job_id, created_at)")
+        conn.commit()
+    finally:
+        conn.close()
 
 
 @contextmanager
-def get_conn() -> Iterator[sqlite3.Connection]:
-    _check_mongo()
-    conn = _create_view()
-    _load_view(conn)
+def get_conn() -> Generator[sqlite3.Connection, None, None]:
+    if USE_MONGODB:
+        _check_mongo()
+        conn = _create_view()
+        _load_view(conn)
+    else:
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        conn = sqlite3.connect(DB_PATH)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.executescript(SCHEMA)
     try:
         yield conn
         conn.commit()
-        _flush_view(conn)
+        if USE_MONGODB:
+            _flush_view(conn)
     finally:
         conn.close()
 

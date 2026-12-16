@@ -57,10 +57,9 @@ resume-screening-system/
 
 ## Setup & run
 
-Requires Python 3.10+ and MongoDB running at `mongodb://localhost:27017/`.
+Requires Python 3.10+. By default, the app uses SQLite at `data/app.db`.
 
-The default database is `resume_screening`. Set `MONGODB_URI` and
-`MONGODB_DATABASE` to override the defaults.
+To use MongoDB instead, set `MONGODB_URI`. The default database is `resume_screening`; set `MONGODB_DATABASE` to override it.
 
 ```bash
 cd resume-screening-system/backend
