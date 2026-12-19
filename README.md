@@ -16,10 +16,12 @@ The public demo uses clearly labeled fictional data and does not upload or store
 - Sessions are JWTs stored in the browser's `localStorage`. "Log out" simply
   discards the token client-side.
 
-## How scoring & the instant decision work
+## How scoring works
+
+The score measures overlap with the job description and configured requirements. It is not a probability of success. Different wording or a parsing error can change the result. Review the original resume before making a hiring decision.
 
 Every resume uploaded by an admin gets a composite 0–100 match score blending:
-- **Semantic fit** — TF-IDF cosine similarity between the resume and the job description
+- **Text similarity** — TF-IDF cosine similarity between the resume and the job description
 - **Skill match** — overlap between the job's required/nice-to-have skills and skills detected in the resume
 - **Experience match** — detected years of experience vs. the job's minimum
 
